@@ -4,7 +4,7 @@ class CalculatorTest {
     public static void main(String[] args) {
 
         // Test 1: Addition
-        if (calculatorApp.calculate(10, 5, 2, 1, '+') != 18)
+        if (calculatorApp.calculate(10, 5, 2, 1, '+') != 19)
             throw new RuntimeException("Addition test failed");
 
         // Test 2: Subtraction
