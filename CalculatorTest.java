@@ -8,7 +8,7 @@ class CalculatorTest {
             throw new RuntimeException("Addition test failed");
 
         // Test 2: Subtraction
-        if (calculatorApp.calculate(10, 5, 2, 1, '-') != 2)
+        if (calculatorApp.calculate(10, 5, 2, 2, '-') != 1)
             throw new RuntimeException("Subtraction test failed");
 
         // Test 3: Multiplication
