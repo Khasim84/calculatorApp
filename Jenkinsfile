@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -16,11 +17,18 @@ pipeline {
                 sh 'java CalculatorTest'
             }
         }
+
+        stage('Build Docker Image') {
+            steps {
+                echo 'Building calculator Docker image...'
+                sh 'docker build -t calculator .'
+            }
+        }
     }
 
     post {
         success {
-            echo 'Build and tests completed successfully!'
+            echo 'Compilation, tests and Docker image build completed successfully!'
         }
 
         failure {
