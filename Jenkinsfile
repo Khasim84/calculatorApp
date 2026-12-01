@@ -41,11 +41,21 @@ pipeline {
                 }
             }
         }
+
+        stage('Test EC2 Connection') {
+            steps {
+                sshagent(credentials: ['ec2-ssh-key']) {
+                    sh '''
+                        ssh -o StrictHostKeyChecking=no ec2-user@51.21.198.102 "hostname"
+                    '''
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'Compilation, tests, image build and Docker Hub push completed successfully!'
+            echo 'Compilation, tests, image build, Docker Hub push and EC2 connection test completed successfully!'
         }
 
         failure {
