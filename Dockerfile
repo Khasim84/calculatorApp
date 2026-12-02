@@ -5,9 +5,12 @@ WORKDIR /app
 
 COPY calculatorApp.java .
 COPY CalculatorTest.java .
+COPY CalculatorWebApp.java .
 
-RUN javac calculatorApp.java CalculatorTest.java
+RUN javac calculatorApp.java CalculatorTest.java CalculatorWebApp.java
 
 RUN java CalculatorTest
 
-CMD ["java", "calculatorApp"]
+EXPOSE 8081
+
+CMD ["java", "CalculatorWebApp"]
