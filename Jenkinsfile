@@ -51,11 +51,22 @@ pipeline {
                 }
             }
         }
+
+        stage('Deploy Image to EC2') {
+            steps {
+                sshagent(credentials: ['ec2-ssh-key']) {
+                    sh '''
+                        ssh -o StrictHostKeyChecking=no ec2-user@51.21.198.102 \
+                        "sudo docker pull khasim0101/calculator:latest"
+                    '''
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'Compilation, tests, image build, Docker Hub push and EC2 connection test completed successfully!'
+            echo 'Compilation, tests, Docker build, Docker Hub push, EC2 connection and image deployment completed successfully!'
         }
 
         failure {
