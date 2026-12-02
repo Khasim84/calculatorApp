@@ -6,8 +6,8 @@ pipeline {
 
         stage('Compile') {
             steps {
-                echo 'Compiling Java files...'
-                sh 'javac calculatorApp.java CalculatorTest.java'
+                echo 'Compiling Java application...'
+                sh 'javac calculatorApp.java CalculatorTest.java CalculatorWebApp.java'
             }
         }
 
@@ -20,8 +20,8 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                echo 'Building calculator Docker image...'
-                sh 'docker build -t calculator .'
+                echo 'Building web calculator image...'
+                sh 'docker build -t calculator-web:latest .'
             }
         }
 
@@ -34,8 +34,11 @@ pipeline {
                 )]) {
                     sh '''
                         echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
-                        docker tag calculator:latest $DOCKER_USER/calculator:latest
-                        docker push $DOCKER_USER/calculator:latest
+
+                        docker tag calculator-web:latest $DOCKER_USER/calculator-web:latest
+
+                        docker push $DOCKER_USER/calculator-web:latest
+
                         docker logout
                     '''
                 }
@@ -52,12 +55,18 @@ pipeline {
             }
         }
 
-        stage('Deploy and Run on EC2') {
+        stage('Deploy Web Application to EC2') {
             steps {
                 sshagent(credentials: ['ec2-ssh-key']) {
                     sh '''
-                        ssh -o StrictHostKeyChecking=no ec2-user@51.21.198.102 \
-                        "sudo docker pull khasim0101/calculator:latest && printf '1\\n2\\n3\\n4\\n5\\n+\\n' | sudo docker run -i --rm khasim0101/calculator:latest"
+                        ssh -o StrictHostKeyChecking=no ec2-user@51.21.198.102 '
+                            sudo docker pull khasim0101/calculator-web:latest &&
+                            (sudo docker rm -f calculator-web || true) &&
+                            sudo docker run -d --restart unless-stopped \
+                            --name calculator-web \
+                            -p 80:8081 \
+                            khasim0101/calculator-web:latest
+                        '
                     '''
                 }
             }
@@ -66,11 +75,11 @@ pipeline {
 
     post {
         success {
-            echo 'SUCCESS: Compilation, tests, Docker build, Docker Hub push and EC2 deployment and execution completed!'
+            echo 'SUCCESS: Web calculator built, tested, pushed and deployed!'
         }
 
         failure {
-            echo 'Pipeline failed!'
+            echo 'Pipeline failed. Check the stage logs.'
         }
     }
 }
