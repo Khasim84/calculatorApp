@@ -57,7 +57,7 @@ pipeline {
                 sshagent(credentials: ['ec2-ssh-key']) {
                     sh '''
                         ssh -o StrictHostKeyChecking=no ec2-user@51.21.198.102 \
-                        "sudo docker pull khasim0101/calculator:latest && printf '1\\n2\\n3\\n4\\n+\\n' | sudo docker run -i --rm khasim0101/calculator:latest"
+                        "sudo docker pull khasim0101/calculator:latest && printf '1\\n2\\n3\\n4\\n5\\n+\\n' | sudo docker run -i --rm khasim0101/calculator:latest"
                     '''
                 }
             }
