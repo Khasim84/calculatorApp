@@ -52,12 +52,12 @@ pipeline {
             }
         }
 
-        stage('Deploy Image to EC2') {
+        stage('Deploy and Run on EC2') {
             steps {
                 sshagent(credentials: ['ec2-ssh-key']) {
                     sh '''
                         ssh -o StrictHostKeyChecking=no ec2-user@51.21.198.102 \
-                        "sudo docker pull khasim0101/calculator:latest"
+                        "sudo docker pull khasim0101/calculator:latest && printf '1\\n2\\n3\\n4\\n+\\n' | sudo docker run -i --rm khasim0101/calculator:latest"
                     '''
                 }
             }
@@ -66,7 +66,7 @@ pipeline {
 
     post {
         success {
-            echo 'Compilation, tests, Docker build, Docker Hub push, EC2 connection and image deployment completed successfully!'
+            echo 'SUCCESS: Compilation, tests, Docker build, Docker Hub push and EC2 deployment and execution completed!'
         }
 
         failure {
